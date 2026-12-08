@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moblia · Catálogo de muebles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f2efe9;--pn:#fbfaf7;--ink:#1f1d1a;--mut:#857f75;--line:#ddd7cc;--acc:#3f5b45;--terra:#b8643f}
+*{box-sizing:border-box}body{margin:0;font-family:Outfit,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.serif{font-family:'Instrument Serif',serif;font-weight:400}
+header{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:30}
+.hd{max-width:1320px;margin:auto;display:flex;align-items:center;gap:20px;padding:16px 22px}
+.logo{font-family:'Instrument Serif';font-size:32px;letter-spacing:-.02em}
+.hd nav{display:flex;gap:6px;margin-left:auto}
+.hd nav button{all:unset;cursor:pointer;padding:9px 14px;border-radius:99px;font-size:14px;font-weight:500;position:relative}
+.hd nav button.on{background:var(--ink);color:var(--bg)}
+.cnt{background:var(--terra);color:#fff;font-size:11px;padding:1px 7px;border-radius:99px;margin-left:4px}
+.wrap{max-width:1320px;margin:auto;padding:0 22px 60px}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:end;padding:40px 0 30px;border-bottom:1px solid var(--line)}
+.hero h1{font-family:'Instrument Serif';font-weight:400;font-size:clamp(46px,7vw,100px);line-height:.9;margin:0;letter-spacing:-.03em}
+.hero h1 i{color:var(--terra)}
+.hero p{color:var(--mut);font-size:17px;line-height:1.6;margin:0}
+.layout{display:grid;grid-template-columns:240px 1fr;gap:30px;padding-top:26px}
+.filters h4{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);margin:22px 0 10px;font-weight:600}
+.filters h4:first-child{margin-top:0}
+.opt{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer;font-size:15px}
+.opt input{accent-color:var(--acc);width:16px;height:16px}
+.opt span{margin-left:auto;color:var(--mut);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}.sw button.on{border-color:var(--ink)}
+.tb{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.tb input,.tb select{padding:10px 14px;border-radius:99px;border:1px solid var(--line);background:var(--pn);font:inherit;outline:none}
+.tb input{flex:1;min-width:180px}
+.vt{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}.vt button{all:unset;cursor:pointer;padding:9px 13px}.vt button.on{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px}
+.grid.list{grid-template-columns:1fr}
+.card{cursor:pointer;transition:.25s}
+.card .ph{aspect-ratio:4/5;border-radius:6px;position:relative;overflow:hidden;display:grid;place-items:center}
+.card .ph svg{width:72%;height:72%;transition:.5s}
+.card:hover .ph svg{transform:scale(1.07) rotate(-2deg)}
+.card .fav,.card .cmp{position:absolute;top:12px;all:unset;cursor:pointer;background:rgba(251,250,247,.9);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:14px;position:absolute}
+.card .fav{right:12px;top:12px}.card .cmp{right:12px;top:52px}.card .cmp.on{background:var(--acc);color:#fff}
+.card .new{position:absolute;left:12px;top:12px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--bg);padding:4px 9px;border-radius:99px}
+.card .meta{display:flex;justify-content:space-between;align-items:baseline;padding:12px 2px 0;gap:8px}
+.card h3{font-family:'Instrument Serif';font-weight:400;font-size:24px;margin:0;line-height:1.05}
+.card small{color:var(--mut);font-size:13px}.card .pr{font-weight:600;white-space:nowrap}
+.grid.list .card{display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px}
+.grid.list .card .ph{aspect-ratio:1}
+.grid.list .desc{display:block}.desc{display:none;color:var(--mut);font-size:14px;margin-top:6px}
+.modal{position:fixed;inset:0;background:rgba(31,29,26,.55);z-index:60;display:none;place-items:center;padding:16px}.modal.on{display:grid}
+.mb{background:var(--pn);border-radius:10px;width:min(980px,100%);max-height:92vh;overflow:auto;display:grid;grid-template-columns:1.1fr 1fr}
+.mb .ph{display:grid;place-items:center;min-height:440px}.mb .ph svg{width:70%}
+.mb .c{padding:34px;position:relative}
+.mb h2{font-family:'Instrument Serif';font-weight:400;font-size:44px;margin:4px 0 8px;line-height:1}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin:18px 0}.specs div{background:var(--pn);padding:10px 12px;font-size:14px}.specs small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.btn{all:unset;cursor:pointer;background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:99px;font-weight:500;text-align:center;display:inline-block}
+.btn.out{background:transparent;color:var(--ink);border:1px solid var(--ink)}.btn.acc{background:var(--acc)}
+.x{all:unset;cursor:pointer;position:absolute;right:18px;top:18px;width:36px;height:36px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px}.qty button{all:unset;cursor:pointer;padding:8px 14px}
+.view{display:none}.view.on{display:block}
+.cmpbar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 20px;border-radius:99px;display:none;align-items:center;gap:14px;z-index:40;box-shadow:0 20px 40px rgba(0,0,0,.25)}.cmpbar.on{display:flex}
+table{width:100%;border-collapse:collapse}th,td{padding:14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:500;font-size:13px;text-transform:uppercase;letter-spacing:.06em;width:160px}
+.qt{display:grid;grid-template-columns:1.5fr 1fr;gap:26px;margin-top:20px}
+.qline{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.qline .mini{width:70px;height:70px;border-radius:6px;display:grid;place-items:center}.qline .mini svg{width:80%}
+.box{background:var(--pn);border:1px solid var(--line);border-radius:10px;padding:22px}
+.box label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}.box input{width:100%;padding:11px;border-radius:8px;border:1px solid var(--line);font:inherit;background:#fff}
+.row{display:flex;justify-content:space-between;margin:8px 0}.row.t{font-family:'Instrument Serif';font-size:30px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}.stats div{border-top:2px solid var(--ink);padding-top:12px}.stats b{font-family:'Instrument Serif';font-size:44px;font-weight:400;display:block}.stats small{color:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--acc);color:#fff;padding:12px 20px;border-radius:99px;opacity:0;transition:.3s;z-index:90}.toast.on{opacity:1;transform:translateX(-50%)}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:26px;border-top:1px solid var(--line)}footer a{color:var(--terra);text-decoration:none;font-weight:600}
+@media print{header,footer,.noprint,.cmpbar{display:none!important}.view{display:none!important}#v-quote{display:block!important}.qt{grid-template-columns:1fr}}
+@media(max-width:860px){.hero,.layout,.mb,.qt,.two{grid-template-columns:1fr}.filters{display:none}.filters.open{display:block}.mb .ph{min-height:260px}.stats{grid-template-columns:1fr 1fr}.hd{flex-wrap:wrap}.hd nav{margin-left:0;width:100%;overflow:auto}.grid.list .card{grid-template-columns:110px 1fr}}
+</style>
+</head>
+<body>
+<header><div class="hd"><div class="logo">Moblia</div><nav id="nav"><button class="on" data-v="cat">Catálogo</button><button data-v="fav">Favoritos<span class="cnt" id="nFav">0</span></button><button data-v="cmp">Comparar<span class="cnt" id="nCmp">0</span></button><button data-v="quote">Cotización<span class="cnt" id="nQ">0</span></button><button data-v="stats">Reporte</button></nav></div></header>
+<div class="wrap">
+<section class="view on" id="v-cat">
+  <div class="hero"><h1>Muebles que<br><i>se quedan.</i></h1><p>Colección 2026 de piezas hechas a mano en madera nicaragüense, lino y ratán. Filtra, compara y arma tu cotización en minutos.</p></div>
+  <div class="layout">
+    <div class="filters" id="filters">
+      <h4>Categoría</h4><div id="fCat"></div>
+      <h4>Material</h4><div id="fMat"></div>
+      <h4>Precio máximo: <b id="pv"></b></h4><input type="range" id="fPrice" min="2000" max="40000" step="500" value="40000">
+      <h4>Color</h4><div class="sw" id="fCol"></div>
+      <button class="btn out" style="margin-top:22px;padding:9px 16px;font-size:14px" onclick="clearF()">Limpiar filtros</button>
+    </div>
+    <div>
+      <div class="tb"><button class="btn out noprint" id="ftog" style="display:none;padding:9px 14px" onclick="filters.classList.toggle('open')">Filtros</button><input id="q" placeholder="Buscar en el catálogo..."><select id="sort"><option value="new">Novedades</option><option value="lo">Precio ↑</option><option value="hi">Precio ↓</option><option value="az">Nombre A–Z</option></select><div class="vt"><button class="on" data-g="grid">▦</button><button data-g="list">☰</button></div></div>
+      <div id="count" style="color:var(--mut);font-size:14px;margin-bottom:14px"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+</section>
+<section class="view" id="v-fav"><h1 class="serif" style="font-size:56px;margin:30px 0 20px">Favoritos</h1><div class="grid" id="favGrid"></div></section>
+<section class="view" id="v-cmp"><h1 class="serif" style="font-size:56px;margin:30px 0 20px">Comparar piezas</h1><div style="overflow:auto" id="cmpT"></div></section>
+<section class="view" id="v-quote"><h1 class="serif" style="font-size:56px;margin:30px 0 0">Cotización</h1><div style="color:var(--mut)" id="qNo"></div>
+  <div class="qt"><div id="qLines"></div><div class="box"><h3 style="margin:0 0 6px">Datos del cliente</h3><label>Nombre</label><input id="qName" placeholder="Nombre o empresa"><label>Correo</label><input id="qMail" placeholder="correo@ejemplo.com"><label>Ciudad</label><input id="qCity" value="Managua"><div style="margin-top:18px" id="qTot"></div><div class="noprint" style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn acc" onclick="sendQ()">Guardar cotización</button><button class="btn out" onclick="window.print()">Imprimir / PDF</button></div></div></div>
+  <h3 class="serif noprint" style="font-size:32px;margin-top:40px">Cotizaciones guardadas</h3><div class="noprint" id="qHist"></div></section>
+<section class="view" id="v-stats"><h1 class="serif" style="font-size:56px;margin:30px 0 0">Reporte del catálogo</h1>
+  <div class="stats" id="stats"></div>
+  <div class="two"><div class="box"><h3 style="margin:0 0 10px">Precio promedio por categoría</h3><div style="height:280px"><canvas id="c1"></canvas></div></div><div class="box"><h3 style="margin:0 0 10px">Piezas por material</h3><div style="height:280px"><canvas id="c2"></canvas></div></div></div>
+  <div class="box" style="margin-top:20px"><h3 style="margin:0 0 10px">Valor cotizado (cotizaciones guardadas)</h3><div style="height:240px"><canvas id="c3"></canvas></div></div></section>
+</div>
+<footer><a href="../../index.html">← Portafolio</a> · © 2026 · Creado por Ing. Brandon Isaac Cruz Reyes</footer>
+<div class="cmpbar" id="cmpbar"><span id="cmpTxt"></span><button class="btn" style="background:var(--bg);color:var(--ink);padding:8px 16px" onclick="go('cmp')">Comparar →</button></div>
+<div class="modal" id="modal"><div class="mb" id="mb"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const COL={Roble:'#b98a5a',Nogal:'#6e4b33',Lino:'#e5dccb',Salvia:'#9aab8f',Terracota:'#c0704a',Carbón:'#3b3a38'};
+const SH={
+ sofa:c=>`<rect x="20" y="70" width="160" height="50" rx="16" fill="${c}"/><rect x="30" y="40" width="140" height="45" rx="18" fill="${c}" opacity=".85"/><rect x="10" y="62" width="30" height="58" rx="12" fill="${c}"/><rect x="160" y="62" width="30" height="58" rx="12" fill="${c}"/><rect x="34" y="120" width="8" height="18" fill="#3b2a1c"/><rect x="158" y="120" width="8" height="18" fill="#3b2a1c"/>`,
+ silla:c=>`<rect x="60" y="20" width="80" height="70" rx="14" fill="${c}"/><rect x="50" y="85" width="100" height="22" rx="8" fill="${c}"/><rect x="58" y="105" width="7" height="45" fill="#3b2a1c"/><rect x="135" y="105" width="7" height="45" fill="#3b2a1c"/>`,
+ mesa:c=>`<ellipse cx="100" cy="60" rx="85" ry="20" fill="${c}"/><rect x="94" y="65" width="12" height="70" fill="${c}" opacity=".8"/><ellipse cx="100" cy="138" rx="40" ry="8" fill="${c}" opacity=".8"/>`,
+ lampara:c=>`<path d="M60 20 h80 l20 50 h-120z" fill="${c}"/><rect x="97" y="70" width="6" height="70" fill="#3b2a1c"/><ellipse cx="100" cy="142" rx="30" ry="7" fill="#3b2a1c"/>`,
+ cama:c=>`<rect x="15" y="30" width="40" height="100" rx="8" fill="${c}"/><rect x="40" y="70" width="150" height="45" rx="10" fill="${c}" opacity=".7"/><rect x="45" y="60" width="140" height="20" rx="8" fill="#f4efe6"/><rect x="50" y="52" width="40" height="18" rx="8" fill="#fff"/><rect x="40" y="115" width="8" height="18" fill="#3b2a1c"/><rect x="180" y="115" width="8" height="18" fill="#3b2a1c"/>`,
+ estante:c=>`<rect x="45" y="10" width="110" height="135" rx="4" fill="${c}"/><rect x="55" y="20" width="90" height="32" fill="#f4efe6" opacity=".6"/><rect x="55" y="60" width="90" height="32" fill="#f4efe6" opacity=".6"/><rect x="55" y="100" width="90" height="35" fill="#f4efe6" opacity=".6"/><rect x="62" y="28" width="10" height="24" fill="#c0704a"/><rect x="75" y="32" width="10" height="20" fill="#9aab8f"/><circle cx="125" cy="80" r="10" fill="#9aab8f"/>`};
+const BG=['#e7e1d6','#dfe3d7','#ebdfd4','#e3e0da','#d9ddd8','#ede6dc'];
+const P=[['Sofá Malecón','Salas','sofa','Lino',28500,'Lino','3 plazas · 220×90×85 cm',1],['Sofá Granada','Salas','sofa','Terracota',32900,'Lino','4 plazas modular · 280×95×80 cm'],['Butaca Ometepe','Salas','silla','Salvia',9800,'Ratán','Ratán natural tejido a mano',1],
+['Silla Masaya','Comedor','silla','Roble',4200,'Madera','Madera maciza de roble'],['Silla Catarina','Comedor','silla','Carbón',4600,'Metal','Estructura metálica pintada'],['Mesa Xolotlán','Comedor','mesa','Nogal',18900,'Madera','Redonda · 120 cm diámetro',1],['Mesa Apoyo','Comedor','mesa','Roble',7600,'Madera','Auxiliar · 60 cm'],
+['Cama Mombacho','Dormitorio','cama','Nogal',35500,'Madera','Queen · cabecera tapizada'],['Cama Laguna','Dormitorio','cama','Lino',29800,'Lino','Full · base acolchada',1],['Lámpara Volcán','Iluminación','lampara','Terracota',3200,'Cerámica','Cerámica artesanal de San Juan de Oriente'],['Lámpara Bruma','Iluminación','lampara','Lino',2800,'Lino','Pantalla de lino · 150 cm'],
+['Estante Río San Juan','Almacenaje','estante','Roble',14200,'Madera','5 niveles · 180 cm'],['Librero Coco','Almacenaje','estante','Carbón',11800,'Metal','Industrial · 160 cm',1],['Butaca Solentiname','Salas','silla','Lino',8900,'Lino','Con brazos curvos']]
+.map((r,i)=>({id:i+1,n:r[0],c:r[1],sh:r[2],col:r[3],p:r[4],m:r[5],d:r[6],nw:!!r[7],bg:BG[i%6]}));
+const KEY='moblia-cat-v1';let S;const $=s=>document.querySelector(s);const money=n=>'C$ '+Math.round(n).toLocaleString('es-NI');
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S){S={fav:[2,6,9],cmp:[],q:[],hist:[{no:'COT-1001',name:'Hotel Brisa',total:142000,d:new Date(Date.now()-5*864e5).toISOString()},{no:'COT-1002',name:'Café Central',total:58600,d:new Date(Date.now()-2*864e5).toISOString()}]};save()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),1800)}
+const art=(p,col)=>`<svg viewBox="0 0 200 155">${SH[p.sh](COL[col||p.col])}</svg>`;
+let F={cat:[],mat:[],col:'',max:40000},grid='grid';
+function buildFilters(){const cats=[...new Set(P.map(p=>p.c))],mats=[...new Set(P.map(p=>p.m))];
+ $('#fCat').innerHTML=cats.map(c=>`<label class="opt"><input type="checkbox" value="${c}" data-k="cat">${c}<span>${P.filter(p=>p.c===c).length}</span></label>`).join('');
+ $('#fMat').innerHTML=mats.map(c=>`<label class="opt"><input type="checkbox" value="${c}" data-k="mat">${c}<span>${P.filter(p=>p.m===c).length}</span></label>`).join('');
+ $('#fCol').innerHTML=Object.entries(COL).map(([n,c])=>`<button title="${n}" data-c="${n}" style="background:${c}"></button>`).join('');
+ document.querySelectorAll('.opt input').forEach(i=>i.onchange=()=>{F[i.dataset.k]=[...document.querySelectorAll(`.opt input[data-k=${i.dataset.k}]:checked`)].map(x=>x.value);render()});
+ document.querySelectorAll('#fCol button').forEach(b=>b.onclick=()=>{F.col=F.col===b.dataset.c?'':b.dataset.c;document.querySelectorAll('#fCol button').forEach(x=>x.classList.toggle('on',x.dataset.c===F.col));render()})}
+function clearF(){F={cat:[],mat:[],col:'',max:40000};document.querySelectorAll('.opt input').forEach(i=>i.checked=false);document.querySelectorAll('#fCol button').forEach(x=>x.classList.remove('on'));$('#fPrice').value=40000;$('#q').value='';render()}
+function card(p){return`<div class="card" onclick="detail(${p.id})"><div class="ph" style="background:${p.bg}">${p.nw?'<span class="new">Nuevo</span>':''}<button class="fav" onclick="event.stopPropagation();fav(${p.id})">${S.fav.includes(p.id)?'♥':'♡'}</button><button class="cmp ${S.cmp.includes(p.id)?'on':''}" title="Comparar" onclick="event.stopPropagation();cmp(${p.id})">⇄</button>${art(p)}</div><div><div class="meta"><div><h3>${p.n}</h3><small>${p.c} · ${p.m}</small></div><span class="pr">${money(p.p)}</span></div><div class="desc">${p.d}</div></div></div>`}
+function render(){F.max=+$('#fPrice').value;$('#pv').textContent=money(F.max);const q=$('#q').value.toLowerCase();
+ let l=P.filter(p=>(!F.cat.length||F.cat.includes(p.c))&&(!F.mat.length||F.mat.includes(p.m))&&(!F.col||p.col===F.col)&&p.p<=F.max&&(p.n+p.c+p.m).toLowerCase().includes(q));
+ const s=$('#sort').value;if(s==='lo')l.sort((a,b)=>a.p-b.p);if(s==='hi')l.sort((a,b)=>b.p-a.p);if(s==='az')l.sort((a,b)=>a.n.localeCompare(b.n));if(s==='new')l.sort((a,b)=>b.nw-a.nw);
+ $('#count').textContent=l.length+' piezas';$('#grid').className='grid'+(grid==='list'?' list':'');$('#grid').innerHTML=l.map(card).join('')||'<p style="color:var(--mut)">Ninguna pieza coincide con los filtros.</p>';
+ $('#favGrid').innerHTML=P.filter(p=>S.fav.includes(p.id)).map(card).join('')||'<p style="color:var(--mut)">Aún no tienes favoritos. Toca ♡ en cualquier pieza.</p>';
+ $('#nFav').textContent=S.fav.length;$('#nCmp').textContent=S.cmp.length;$('#nQ').textContent=S.q.reduce((a,x)=>a+x.qt,0);
+ $('#cmpbar').classList.toggle('on',S.cmp.length>0&&!$('#v-cmp').classList.contains('on'));$('#cmpTxt').textContent=S.cmp.length+' de 3 piezas para comparar';
+ renderCmp();renderQuote()}
+function fav(id){S.fav=S.fav.includes(id)?S.fav.filter(x=>x!==id):[...S.fav,id];save();render();toast(S.fav.includes(id)?'Agregado a favoritos':'Quitado de favoritos')}
+function cmp(id){if(S.cmp.includes(id))S.cmp=S.cmp.filter(x=>x!==id);else{if(S.cmp.length>=3){toast('Máximo 3 piezas para comparar');return}S.cmp.push(id)}save();render()}
+function detail(id){const p=P.find(x=>x.id===id);let col=p.col,qt=1;const draw=()=>{$('#mb').innerHTML=`<div class="ph" style="background:${p.bg}">${art(p,col)}</div><div class="c"><button class="x" onclick="modal.classList.remove('on')">✕</button><small style="color:var(--mut);text-transform:uppercase;letter-spacing:.1em">${p.c}</small><h2>${p.n}</h2><div style="font-size:22px;font-weight:600">${money(p.p)}</div><p style="color:var(--mut)">${p.d}. Fabricado bajo pedido en taller local; entrega en 3–4 semanas.</p><b style="font-size:14px">Acabado: ${col}</b><div class="sw" style="margin:10px 0 0">${Object.entries(COL).map(([n,c])=>`<button class="${n===col?'on':''}" data-c="${n}" style="background:${c}"></button>`).join('')}</div><div class="specs"><div><small>Material</small>${p.m}</div><div><small>Garantía</small>5 años</div><div><small>Origen</small>Nicaragua</div><div><small>Código</small>MB-${String(p.id).padStart(3,'0')}</div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="qty"><button id="mm">−</button><b id="qv">${qt}</b><button id="mp">+</button></div><button class="btn acc" id="addQ">Agregar a cotización</button><button class="btn out" onclick="fav(${p.id})">♡</button></div></div>`;
+  document.querySelectorAll('#mb .sw button').forEach(b=>b.onclick=()=>{col=b.dataset.c;draw()});$('#mm').onclick=()=>{qt=Math.max(1,qt-1);$('#qv').textContent=qt};$('#mp').onclick=()=>{qt++;$('#qv').textContent=qt};
+  $('#addQ').onclick=()=>{const e=S.q.find(x=>x.id===id&&x.col===col);e?e.qt+=qt:S.q.push({id,col,qt});save();render();$('#modal').classList.remove('on');toast('Agregado a la cotización')}};draw();$('#modal').classList.add('on')}
+function renderCmp(){const l=S.cmp.map(id=>P.find(p=>p.id===id));if(!l.length){$('#cmpT').innerHTML='<p style="color:var(--mut)">Selecciona hasta 3 piezas con el botón ⇄ en el catálogo.</p>';return}
+ const min=Math.min(...l.map(p=>p.p));const r=(lab,f)=>`<tr><th>${lab}</th>${l.map(f).map(v=>`<td>${v}</td>`).join('')}</tr>`;
+ $('#cmpT').innerHTML=`<table>${r('',p=>`<div style="background:${p.bg};border-radius:6px;height:160px;display:grid;place-items:center">${art(p)}</div><h3 class="serif" style="font-size:26px;margin:10px 0 0">${p.n}</h3>`)}${r('Precio',p=>`<b>${money(p.p)}</b>${p.p===min&&l.length>1?' <span style="color:var(--acc);font-size:12px">● más económico</span>':''}`)}${r('Categoría',p=>p.c)}${r('Material',p=>p.m)}${r('Acabado',p=>`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${COL[p.col]};vertical-align:middle"></span> ${p.col}`)}${r('Detalles',p=>p.d)}${r('',p=>`<button class="btn out" style="padding:8px 14px;font-size:13px" onclick="cmp(${p.id})">Quitar</button> <button class="btn acc" style="padding:8px 14px;font-size:13px" onclick="detail(${p.id})">Ver</button>`)}</table>`}
+function renderQuote(){$('#qNo').textContent='COT-'+(1001+S.hist.length)+' · '+new Date().toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'});
+ $('#qLines').innerHTML=S.q.map((x,i)=>{const p=P.find(q=>q.id===x.id);return`<div class="qline"><div class="mini" style="background:${p.bg}">${art(p,x.col)}</div><div style="flex:1"><b class="serif" style="font-size:22px;font-weight:400">${p.n}</b><div style="color:var(--mut);font-size:13px">${x.col} · ${money(p.p)} c/u</div></div><div class="qty noprint"><button onclick="qq(${i},-1)">−</button><b>${x.qt}</b><button onclick="qq(${i},1)">+</button></div><b style="width:110px;text-align:right">${money(p.p*x.qt)}</b></div>`}).join('')||'<p style="color:var(--mut);padding:20px 0">Tu cotización está vacía. Abre una pieza y presiona "Agregar a cotización".</p>';
+ const sub=S.q.reduce((a,x)=>a+P.find(p=>p.id===x.id).p*x.qt,0),dsc=sub>=50000?sub*.08:0,iva=(sub-dsc)*.15;
+ $('#qTot').innerHTML=`<div class="row"><span>Subtotal</span><span>${money(sub)}</span></div>${dsc?`<div class="row" style="color:var(--acc)"><span>Descuento 8% (≥ C$50,000)</span><span>−${money(dsc)}</span></div>`:''}<div class="row"><span>IVA 15%</span><span>${money(iva)}</span></div><div class="row t"><span>Total</span><span>${money(sub-dsc+iva)}</span></div>`;
+ $('#qHist').innerHTML=`<table><tr><th>No.</th><th>Cliente</th><th>Fecha</th><th>Total</th></tr>${S.hist.slice().reverse().map(h=>`<tr><td>${h.no}</td><td>${h.name}</td><td>${new Date(h.d).toLocaleDateString('es')}</td><td><b>${money(h.total)}</b></td></tr>`).join('')}</table>`}
+function qq(i,d){S.q[i].qt+=d;if(S.q[i].qt<=0)S.q.splice(i,1);save();render()}
+function sendQ(){if(!S.q.length){toast('Agrega piezas a la cotización');return}const name=$('#qName').value.trim();if(!name){toast('Escribe el nombre del cliente');return}
+ const sub=S.q.reduce((a,x)=>a+P.find(p=>p.id===x.id).p*x.qt,0),dsc=sub>=50000?sub*.08:0;S.hist.push({no:'COT-'+(1001+S.hist.length),name,total:(sub-dsc)*1.15,d:new Date().toISOString()});S.q=[];save();render();toast('Cotización guardada ✓')}
+let ch={};function renderStats(){const cats=[...new Set(P.map(p=>p.c))],mats=[...new Set(P.map(p=>p.m))];
+ $('#stats').innerHTML=`<div><b>${P.length}</b><small>piezas en catálogo</small></div><div><b>${money(P.reduce((a,p)=>a+p.p,0)/P.length)}</b><small>precio promedio</small></div><div><b>${S.hist.length}</b><small>cotizaciones</small></div><div><b>${money(S.hist.reduce((a,h)=>a+h.total,0))}</b><small>valor cotizado</small></div>`;
+ Chart.defaults.font.family='Outfit';Chart.defaults.color='#857f75';const mk=(k,id,c)=>{ch[k]&&ch[k].destroy();ch[k]=new Chart($(id),c)};
+ mk(1,'#c1',{type:'bar',data:{labels:cats,datasets:[{data:cats.map(c=>{const l=P.filter(p=>p.c===c);return l.reduce((a,p)=>a+p.p,0)/l.length}),backgroundColor:['#3f5b45','#b8643f','#6e4b33','#9aab8f','#3b3a38'],borderRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>money(c.raw)}}},scales:{x:{grid:{display:false}},y:{ticks:{callback:v=>'C$'+v/1000+'k'}}}}});
+ mk(2,'#c2',{type:'doughnut',data:{labels:mats,datasets:[{data:mats.map(m=>P.filter(p=>p.m===m).length),backgroundColor:['#b98a5a','#e5dccb','#9aab8f','#3b3a38','#c0704a'],borderWidth:0}]},options:{maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right'}}}});
+ mk(3,'#c3',{type:'line',data:{labels:S.hist.map(h=>h.no),datasets:[{data:S.hist.map(h=>h.total),borderColor:'#b8643f',backgroundColor:'rgba(184,100,63,.15)',fill:true,tension:.3,pointRadius:5}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>money(c.raw)}}}}})}
+function go(v){document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));render();if(v==='stats')renderStats();scrollTo(0,0)}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.querySelectorAll('.vt button').forEach(b=>b.onclick=()=>{grid=b.dataset.g;document.querySelectorAll('.vt button').forEach(x=>x.classList.toggle('on',x===b));render()});
+['#q','#sort','#fPrice'].forEach(s=>$(s).addEventListener('input',render));$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
+if(innerWidth<860)$('#ftog').style.display='';
+load();buildFilters();render();
+</script>
+</body>
+</html>

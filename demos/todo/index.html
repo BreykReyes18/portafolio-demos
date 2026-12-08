@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flujo · Tareas y proyectos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f3f4fb;--pn:#fff;--tx:#161a33;--mut:#7a7f9e;--line:#e6e8f3;--pri:#5b4dff;--hi:#ff5470;--md:#ffb020;--lo:#2bc48a;--chip:#eef0ff}
+body.dark{--bg:#0e1020;--pn:#171a2e;--tx:#eef0ff;--mut:#8b90b3;--line:#262a45;--chip:#22264a}
+*{box-sizing:border-box}body{margin:0;font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--tx);transition:background .3s}
+.app{display:grid;grid-template-columns:260px 1fr 300px;min-height:100vh}
+aside{background:var(--pn);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:4px}
+.logo{font-weight:800;font-size:22px;display:flex;gap:10px;align-items:center;margin:0 8px 20px}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--pri),#a46bff);display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.sec{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin:16px 10px 6px;font-weight:700}
+.pj{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;font-weight:600;font-size:14px}
+.pj:hover{background:var(--chip)}.pj.on{background:var(--chip);color:var(--pri)}
+.pj .dot{width:10px;height:10px;border-radius:4px}.pj .ct{margin-left:auto;font-size:12px;color:var(--mut)}
+.addpj{display:flex;gap:6px;margin-top:8px}.addpj input{flex:1;min-width:0}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pri)}
+.btn{all:unset;cursor:pointer;background:var(--pri);color:#fff;padding:10px 14px;border-radius:12px;font-weight:700;font-size:14px;text-align:center}
+.btn.ghost{background:var(--chip);color:var(--tx)}
+main{padding:24px 28px 60px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.top h1{margin:0;font-size:28px}.top p{margin:2px 0 0;color:var(--mut)}
+.seg{display:inline-flex;background:var(--pn);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{all:unset;cursor:pointer;padding:8px 14px;border-radius:9px;font-weight:700;font-size:13px;color:var(--mut)}.seg button.on{background:var(--pri);color:#fff}
+.quick{display:flex;gap:8px;background:var(--pn);border:1px solid var(--line);border-radius:16px;padding:8px;margin-bottom:16px;flex-wrap:wrap}
+.quick input{flex:1;min-width:200px;border:0;background:transparent}
+.filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.fchip{all:unset;cursor:pointer;padding:7px 12px;border-radius:99px;font-size:13px;font-weight:700;background:var(--pn);border:1px solid var(--line);color:var(--mut)}.fchip.on{color:var(--pri);border-color:var(--pri)}
+.task{display:flex;gap:12px;align-items:flex-start;background:var(--pn);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;transition:.2s;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.task:hover{box-shadow:0 8px 24px rgba(40,40,100,.08)}
+.task.done .tt{text-decoration:line-through;color:var(--mut)}
+.ck{all:unset;cursor:pointer;width:22px;height:22px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;flex:none;margin-top:1px;transition:.2s}
+.task.done .ck{background:var(--lo);border-color:var(--lo);color:#fff}
+.tt{font-weight:700}.tmeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--mut)}
+.tag{padding:3px 8px;border-radius:7px;font-weight:700;background:var(--chip)}
+.p-alta{color:var(--hi)}.p-media{color:var(--md)}.p-baja{color:var(--lo)}
+.late{color:var(--hi);font-weight:700}
+.tact{margin-left:auto;display:flex;gap:4px;opacity:.5}.task:hover .tact{opacity:1}
+.tact button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:8px;display:grid;place-items:center}.tact button:hover{background:var(--chip)}
+.sub{font-size:12px;color:var(--mut);margin-top:6px}.bar{height:5px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden;width:140px}.bar i{display:block;height:100%;background:var(--pri)}
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.kcol{background:rgba(127,127,200,.06);border:1px dashed var(--line);border-radius:18px;padding:12px;min-height:420px;transition:.2s}
+.kcol.over{background:rgba(91,77,255,.08);border-color:var(--pri)}
+.kcol h3{margin:4px 6px 12px;font-size:15px;display:flex;justify-content:space-between}
+.kcol .task{cursor:grab;flex-direction:column;gap:4px}.kcol .task .tact{margin-left:0}
+.right{background:var(--pn);border-left:1px solid var(--line);padding:22px}
+.right h3{margin:0 0 12px}
+.big{display:flex;align-items:center;gap:16px;margin-bottom:18px}.ring{position:relative;width:110px;height:110px}.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:24px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.mini div{background:var(--bg);border-radius:14px;padding:12px}.mini b{display:block;font-size:22px}.mini small{color:var(--mut)}
+.streak{background:linear-gradient(135deg,var(--pri),#a46bff);color:#fff;border-radius:18px;padding:16px;margin-top:16px}
+.modal{position:fixed;inset:0;background:rgba(10,10,30,.5);display:none;place-items:center;z-index:50;padding:16px}.modal.on{display:grid}
+.box{background:var(--pn);border-radius:20px;padding:22px;width:min(480px,100%)}.box h3{margin:0 0 12px}.box label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}.box input,.box select,.box textarea{width:100%}
+.subs div{display:flex;gap:8px;align-items:center;margin:6px 0}
+.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.3s;z-index:90}.toast.on{opacity:1;transform:translateX(-50%)}
+.empty{text-align:center;color:var(--mut);padding:50px 0}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:30px 0 0}footer a{color:var(--pri);font-weight:700;text-decoration:none}
+.mtoggle{display:none}
+@media(max-width:1150px){.app{grid-template-columns:240px 1fr}.right{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:760px){.app{grid-template-columns:1fr}aside{display:none}aside.open{display:flex;position:fixed;inset:0;z-index:45;overflow:auto}.mtoggle{display:inline-block}.kanban{grid-template-columns:1fr}main{padding:18px 14px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside id="side">
+  <div class="logo"><i>✓</i>Flujo <button class="btn ghost mtoggle" style="margin-left:auto;padding:6px 10px" onclick="side.classList.remove('open')">✕</button></div>
+  <button class="pj" data-f="hoy">☀️ Hoy <span class="ct" id="cHoy"></span></button>
+  <button class="pj on" data-f="todas">📥 Todas <span class="ct" id="cAll"></span></button>
+  <button class="pj" data-f="prox">📅 Próximas <span class="ct" id="cProx"></span></button>
+  <button class="pj" data-f="hechas">✅ Completadas <span class="ct" id="cDone"></span></button>
+  <div class="sec">Proyectos</div>
+  <div id="pjs"></div>
+  <div class="addpj"><input id="newPj" placeholder="Nuevo proyecto"><button class="btn" onclick="addPj()">+</button></div>
+  <div style="margin-top:auto;display:flex;gap:8px;padding-top:20px"><button class="btn ghost" style="flex:1" onclick="document.body.classList.toggle('dark');S.dark=document.body.classList.contains('dark');save();renderStats()">🌓 Tema</button><button class="btn ghost" style="flex:1" onclick="resetDemo()">↺ Demo</button></div>
+</aside>
+<main>
+  <div class="top"><div><button class="btn ghost mtoggle" onclick="side.classList.add('open')">☰</button><h1 id="title">Todas las tareas</h1><p id="subt"></p></div><div class="seg" id="seg"><button class="on" data-m="list">☰ Lista</button><button data-m="board">▦ Tablero</button></div></div>
+  <div class="quick"><input id="qTitle" placeholder="+ Agregar tarea rápida y presiona Enter"><select id="qPri"><option value="alta">🔴 Alta</option><option value="media" selected>🟡 Media</option><option value="baja">🟢 Baja</option></select><input type="date" id="qDate" style="flex:none"><button class="btn" onclick="quickAdd()">Agregar</button></div>
+  <div class="filters"><input id="search" placeholder="🔍 Buscar" style="padding:7px 12px;border-radius:99px"><button class="fchip on" data-p="">Todas</button><button class="fchip" data-p="alta">Alta</button><button class="fchip" data-p="media">Media</button><button class="fchip" data-p="baja">Baja</button></div>
+  <div id="list"></div>
+  <div class="kanban" id="board" style="display:none"></div>
+  <footer><a href="../../index.html">← Portafolio</a> · © 2026 · Creado por Ing. Brandon Isaac Cruz Reyes</footer>
+</main>
+<div class="right">
+  <h3>Tu progreso</h3>
+  <div class="big"><div class="ring"><canvas id="cRing"></canvas><b id="pct">0%</b></div><div><b style="font-size:18px" id="doneTxt"></b><div style="color:var(--mut);font-size:13px">tareas completadas</div></div></div>
+  <div class="mini"><div><small>Pendientes</small><b id="mPend">0</b></div><div><small>Vencidas</small><b id="mLate" style="color:var(--hi)">0</b></div><div><small>Alta prioridad</small><b id="mHi">0</b></div><div><small>Esta semana</small><b id="mWeek">0</b></div></div>
+  <h3 style="font-size:15px">Completadas por día</h3><div style="height:170px"><canvas id="cWeek"></canvas></div>
+  <h3 style="font-size:15px;margin-top:16px">Por proyecto</h3><div style="height:170px"><canvas id="cPj"></canvas></div>
+  <div class="streak"><b style="font-size:26px" id="streak">0 días</b><div style="opacity:.85;font-size:13px">racha completando tareas 🔥</div></div>
+</div>
+</div>
+
+<div class="modal" id="modal"><div class="box">
+  <h3 id="mT">Editar tarea</h3>
+  <label>Título</label><input id="eTitle">
+  <label>Notas</label><textarea id="eNote" rows="2"></textarea>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label>Proyecto</label><select id="ePj"></select></div><div><label>Prioridad</label><select id="ePri"><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></div><div><label>Fecha</label><input type="date" id="eDate"></div></div>
+  <label>Estado</label><select id="eSt"><option value="todo">Por hacer</option><option value="doing">En progreso</option><option value="done">Hecha</option></select>
+  <label>Subtareas</label><div class="subs" id="eSubs"></div><div style="display:flex;gap:6px"><input id="newSub" placeholder="Nueva subtarea" style="flex:1"><button class="btn ghost" onclick="addSub()">+</button></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px"><button class="btn ghost" onclick="modal.classList.remove('on')">Cancelar</button><button class="btn" onclick="saveEdit()">Guardar</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='flujo-todo-v1';let S,filter='todas',pj=null,mode='list',pri='',editing=null,tmpSubs=[];
+const $=s=>document.querySelector(s);const today=()=>new Date().toISOString().slice(0,10);
+const dOff=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const uid=()=>Math.random().toString(36).slice(2,9);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),1800)}
+function seed(){const P=[{id:'p1',n:'Data Center',c:'#5b4dff'},{id:'p2',n:'Personal',c:'#2bc48a'},{id:'p3',n:'Universidad',c:'#ff5470'},{id:'p4',n:'AlianzaVirtual',c:'#ffb020'}];
+ const T=[['Revisar jobs de Veeam','p1','alta',0,'doing'],['Actualizar bitácora de turno','p1','media',0,'todo'],['Inventario de racks','p1','baja',3,'todo'],['Reporte semanal de respaldos','p1','alta',-1,'todo'],
+ ['Pagar seguro de la moto','p2','alta',2,'todo'],['Comprar regalo de cumpleaños','p2','media',5,'todo'],['Ir al gimnasio','p2','baja',0,'done'],
+ ['Entregar tarea de Física','p3','alta',1,'doing'],['Estudiar para parcial','p3','media',4,'todo'],['Leer capítulo 5','p3','baja',-2,'done'],
+ ['Deploy del módulo de chat','p4','alta',6,'todo'],['Diseñar planes de membresía','p4','media',2,'doing'],['Probar generación de imágenes','p4','baja',-3,'done']];
+ const t=T.map(([ti,p,pr,d,st],i)=>({id:uid(),t:ti,pj:p,pri:pr,date:dOff(d),st,note:'',subs:i%4===0?[{t:'Paso 1',d:true},{t:'Paso 2',d:false},{t:'Paso 3',d:false}]:[],doneAt:st==='done'?new Date(Date.now()-((i%6)*864e5)).toISOString():null,created:Date.now()-i*1e6}));
+ for(let i=0;i<9;i++)t.push({id:uid(),t:'Tarea completada '+(i+1),pj:P[i%4].id,pri:'media',date:dOff(-i),st:'done',note:'',subs:[],doneAt:new Date(Date.now()-(i%7)*864e5).toISOString(),created:0});
+ return{pjs:P,tasks:t,dark:false}}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S){S=seed();save()}if(S.dark)document.body.classList.add('dark')}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const pjOf=id=>S.pjs.find(p=>p.id===id)||{n:'Sin proyecto',c:'#999'};
+function visible(){const q=$('#search').value.toLowerCase();return S.tasks.filter(t=>{if(pj&&t.pj!==pj)return false;if(pri&&t.pri!==pri)return false;if(q&&!t.t.toLowerCase().includes(q))return false;
+ if(filter==='hoy')return t.date<=today()&&t.st!=='done';if(filter==='prox')return t.date>today()&&t.st!=='done';if(filter==='hechas')return t.st==='done';return pj?true:t.created!==0||t.st!=='done'})}
+const PR={alta:0,media:1,baja:2};
+function taskHTML(t,board){const late=t.st!=='done'&&t.date<today();const p=pjOf(t.pj);const sd=t.subs.filter(s=>s.d).length;
+ return`<div class="task ${t.st==='done'?'done':''}" draggable="${board}" data-id="${t.id}">${board?'':`<button class="ck" onclick="toggle('${t.id}')">${t.st==='done'?'✓':''}</button>`}<div style="flex:1;min-width:0"><div class="tt">${t.t}</div><div class="tmeta"><span class="tag" style="color:${p.c}">● ${p.n}</span><span class="tag p-${t.pri}">${t.pri[0].toUpperCase()+t.pri.slice(1)}</span><span class="${late?'late':''}">📅 ${t.date===today()?'Hoy':new Date(t.date+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short'})}${late?' · vencida':''}</span>${t.st==='doing'&&!board?'<span class="tag" style="color:var(--pri)">En progreso</span>':''}</div>${t.subs.length?`<div class="sub">${sd}/${t.subs.length} subtareas</div><div class="bar"><i style="width:${sd/t.subs.length*100}%"></i></div>`:''}</div><div class="tact">${board?`<button onclick="toggle('${t.id}')" title="Completar">✓</button>`:''}<button onclick="edit('${t.id}')" title="Editar">✎</button><button onclick="del('${t.id}')" title="Eliminar">🗑</button></div></div>`}
+function render(){const v=visible();
+ const titles={hoy:'Hoy',todas:'Todas las tareas',prox:'Próximas',hechas:'Completadas'};$('#title').textContent=pj?pjOf(pj).n:titles[filter];$('#subt').textContent=v.filter(t=>t.st!=='done').length+' pendientes · '+v.filter(t=>t.st==='done').length+' completadas';
+ if(mode==='list'){$('#list').style.display='';$('#board').style.display='none';const s=v.slice().sort((a,b)=>(a.st==='done')-(b.st==='done')||PR[a.pri]-PR[b.pri]||a.date.localeCompare(b.date));$('#list').innerHTML=s.map(t=>taskHTML(t,false)).join('')||'<div class="empty"><div style="font-size:50px">🎉</div>Nada por aquí</div>'}
+ else{$('#list').style.display='none';$('#board').style.display='';const cols=[['todo','📝 Por hacer'],['doing','⚡ En progreso'],['done','✅ Hecho']];
+  $('#board').innerHTML=cols.map(([k,n])=>{const l=v.filter(t=>t.st===k);return`<div class="kcol" data-st="${k}"><h3>${n}<span style="color:var(--mut)">${l.length}</span></h3>${l.map(t=>taskHTML(t,true)).join('')}</div>`}).join('');dnd()}
+ renderSide();renderStats()}
+function renderSide(){const open=S.tasks.filter(t=>t.st!=='done');$('#cHoy').textContent=open.filter(t=>t.date<=today()).length;$('#cAll').textContent=open.length;$('#cProx').textContent=open.filter(t=>t.date>today()).length;$('#cDone').textContent=S.tasks.filter(t=>t.st==='done').length;
+ $('#pjs').innerHTML=S.pjs.map(p=>`<button class="pj ${pj===p.id?'on':''}" data-p="${p.id}"><span class="dot" style="background:${p.c}"></span>${p.n}<span class="ct">${open.filter(t=>t.pj===p.id).length}</span></button>`).join('');
+ document.querySelectorAll('#pjs .pj').forEach(b=>b.onclick=()=>{pj=b.dataset.p;document.querySelectorAll('[data-f]').forEach(x=>x.classList.remove('on'));filter='todas';$('#side').classList.remove('open');render()})}
+let ch={};function renderStats(){const all=S.tasks,done=all.filter(t=>t.st==='done');const pc=all.length?Math.round(done.length/all.length*100):0;
+ $('#pct').textContent=pc+'%';$('#doneTxt').textContent=done.length+' de '+all.length;$('#mPend').textContent=all.length-done.length;$('#mLate').textContent=all.filter(t=>t.st!=='done'&&t.date<today()).length;$('#mHi').textContent=all.filter(t=>t.st!=='done'&&t.pri==='alta').length;
+ const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});const dv=days.map(d=>done.filter(t=>t.doneAt&&new Date(t.doneAt).toDateString()===d.toDateString()).length);$('#mWeek').textContent=dv.reduce((a,b)=>a+b,0);
+ let st=0;for(let i=6;i>=0;i--){if(dv[i])st++;else if(i<6)break}$('#streak').textContent=st+(st===1?' día':' días');
+ const dark=document.body.classList.contains('dark');Chart.defaults.color=dark?'#8b90b3':'#7a7f9e';Chart.defaults.font.family='Manrope';Chart.defaults.borderColor=dark?'#262a45':'#e6e8f3';
+ const mk=(k,id,cfg)=>{ch[k]&&ch[k].destroy();ch[k]=new Chart($(id),cfg)};
+ mk('r','#cRing',{type:'doughnut',data:{datasets:[{data:[pc,100-pc],backgroundColor:['#5b4dff',dark?'#262a45':'#e6e8f3'],borderWidth:0}]},options:{cutout:'78%',plugins:{tooltip:{enabled:false}},animation:{animateRotate:true}}});
+ mk('w','#cWeek',{type:'bar',data:{labels:days.map(d=>d.toLocaleDateString('es',{weekday:'narrow'})),datasets:[{data:dv,backgroundColor:dv.map((_,i)=>i===6?'#5b4dff':'rgba(91,77,255,.35)'),borderRadius:6}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{ticks:{precision:0}}}}});
+ mk('p','#cPj',{type:'bar',data:{labels:S.pjs.map(p=>p.n),datasets:[{label:'Hechas',data:S.pjs.map(p=>all.filter(t=>t.pj===p.id&&t.st==='done').length),backgroundColor:S.pjs.map(p=>p.c),borderRadius:5},{label:'Pendientes',data:S.pjs.map(p=>all.filter(t=>t.pj===p.id&&t.st!=='done').length),backgroundColor:dark?'#262a45':'#e6e8f3',borderRadius:5}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:{precision:0}},y:{stacked:true,grid:{display:false}}}}})}
+function dnd(){document.querySelectorAll('.kcol .task').forEach(el=>{el.ondragstart=e=>{e.dataTransfer.setData('id',el.dataset.id);el.style.opacity=.4};el.ondragend=()=>el.style.opacity=1});
+ document.querySelectorAll('.kcol').forEach(c=>{c.ondragover=e=>{e.preventDefault();c.classList.add('over')};c.ondragleave=()=>c.classList.remove('over');c.ondrop=e=>{e.preventDefault();c.classList.remove('over');const t=S.tasks.find(x=>x.id===e.dataTransfer.getData('id'));if(!t)return;setSt(t,c.dataset.st);save();render()}})}
+function setSt(t,st){if(st==='done'&&t.st!=='done'){t.doneAt=new Date().toISOString();toast('¡Tarea completada! 🎉')}if(st!=='done')t.doneAt=null;t.st=st}
+function toggle(id){const t=S.tasks.find(x=>x.id===id);setSt(t,t.st==='done'?'todo':'done');save();render()}
+function del(id){S.tasks=S.tasks.filter(x=>x.id!==id);save();render();toast('Tarea eliminada')}
+function quickAdd(){const t=$('#qTitle').value.trim();if(!t){toast('Escribe un título');return}S.tasks.unshift({id:uid(),t,pj:pj||S.pjs[0].id,pri:$('#qPri').value,date:$('#qDate').value||today(),st:'todo',note:'',subs:[],doneAt:null,created:Date.now()});$('#qTitle').value='';save();render();toast('Tarea agregada')}
+function edit(id){editing=S.tasks.find(x=>x.id===id);$('#eTitle').value=editing.t;$('#eNote').value=editing.note||'';$('#ePj').innerHTML=S.pjs.map(p=>`<option value="${p.id}">${p.n}</option>`).join('');$('#ePj').value=editing.pj;$('#ePri').value=editing.pri;$('#eDate').value=editing.date;$('#eSt').value=editing.st;tmpSubs=editing.subs.map(s=>({...s}));renderSubs();$('#modal').classList.add('on')}
+function renderSubs(){$('#eSubs').innerHTML=tmpSubs.map((s,i)=>`<div><input type="checkbox" ${s.d?'checked':''} onchange="tmpSubs[${i}].d=this.checked"> <span style="flex:1">${s.t}</span><button class="btn ghost" style="padding:4px 8px" onclick="tmpSubs.splice(${i},1);renderSubs()">✕</button></div>`).join('')}
+function addSub(){const v=$('#newSub').value.trim();if(v){tmpSubs.push({t:v,d:false});$('#newSub').value='';renderSubs()}}
+function saveEdit(){Object.assign(editing,{t:$('#eTitle').value.trim()||editing.t,note:$('#eNote').value,pj:$('#ePj').value,pri:$('#ePri').value,date:$('#eDate').value||editing.date,subs:tmpSubs});setSt(editing,$('#eSt').value);save();$('#modal').classList.remove('on');render()}
+function addPj(){const n=$('#newPj').value.trim();if(!n)return;const cs=['#5b4dff','#2bc48a','#ff5470','#ffb020','#00b4d8','#e056fd'];S.pjs.push({id:uid(),n,c:cs[S.pjs.length%6]});$('#newPj').value='';save();render();toast('Proyecto creado')}
+function resetDemo(){S=seed();save();document.body.classList.remove('dark');render()}
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;pj=null;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));$('#side').classList.remove('open');render()});
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.querySelectorAll('.fchip').forEach(b=>b.onclick=()=>{pri=b.dataset.p;document.querySelectorAll('.fchip').forEach(x=>x.classList.toggle('on',x===b));render()});
+$('#search').oninput=render;$('#qTitle').onkeydown=e=>{if(e.key==='Enter')quickAdd()};$('#newPj').onkeydown=e=>{if(e.key==='Enter')addPj()};$('#qDate').value=today();
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
+load();render();
+</script>
+</body>
+</html>

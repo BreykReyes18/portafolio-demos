@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nubra · SaaS de suscripciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0b0d17;--panel:#131627;--panel2:#1a1e33;--line:#262b45;--tx:#e9ecf8;--mut:#8b93b8;--pri:#7c5cff;--pri2:#22d3ee;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+a{color:inherit}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin:0 8px 22px}
+.logo{width:34px;height:34px;border-radius:10px;background:conic-gradient(from 200deg,var(--pri),var(--pri2),var(--pri));display:grid;place-items:center;font-size:16px}
+.nav button{all:unset;display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:10px;color:var(--mut);cursor:pointer;font-weight:600;width:100%;box-sizing:border-box}
+.nav button:hover{background:var(--panel2);color:var(--tx)}
+.nav button.on{background:linear-gradient(90deg,rgba(124,92,255,.25),rgba(34,211,238,.08));color:#fff;box-shadow:inset 3px 0 0 var(--pri)}
+.side-foot{margin-top:auto;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:13px;color:var(--mut)}
+.side-foot b{color:#fff;display:block;margin-bottom:4px}
+main{padding:26px 30px 70px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.top h1{margin:0;font-size:26px}.top p{margin:4px 0 0;color:var(--mut)}
+.btn{all:unset;cursor:pointer;background:linear-gradient(135deg,var(--pri),#9b7bff);padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;box-shadow:0 6px 20px rgba(124,92,255,.35)}
+.btn.ghost{background:var(--panel2);box-shadow:none;border:1px solid var(--line)}
+.btn.sm{padding:6px 10px;font-size:12px}
+select,input{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;outline:none}
+select:focus,input:focus{border-color:var(--pri)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;position:relative;overflow:hidden}
+.kpi:after{content:"";position:absolute;right:-30px;top:-30px;width:100px;height:100px;border-radius:50%;background:radial-gradient(var(--c,rgba(124,92,255,.35)),transparent 70%)}
+.kpi .l{color:var(--mut);font-size:13px;font-weight:600}.kpi .v{font-size:28px;font-weight:800;margin:6px 0 4px}
+.delta{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(52,211,153,.15);color:var(--ok)}
+.delta.dn{background:rgba(248,113,113,.15);color:var(--bad)}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{margin:0 0 4px;font-size:16px}.card .sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.ch{position:relative;height:280px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--mut);font-weight:600;text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td{padding:12px 10px;border-bottom:1px solid var(--line)}
+tr:hover td{background:rgba(255,255,255,.02)}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
+.p-Starter{background:rgba(34,211,238,.15);color:var(--pri2)}.p-Pro{background:rgba(124,92,255,.2);color:#b9a6ff}.p-Enterprise{background:rgba(251,191,36,.15);color:var(--warn)}
+.st-activo{color:var(--ok)}.st-prueba{color:var(--warn)}.st-cancelado{color:var(--bad)}
+.av{width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;font-weight:800;font-size:12px;margin-right:10px;vertical-align:middle}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input{flex:1;min-width:180px}
+.view{display:none}.view.on{display:block;animation:f .35s ease}
+@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;position:relative}
+.plan.hot{border-color:var(--pri);background:linear-gradient(180deg,rgba(124,92,255,.15),var(--panel) 50%)}
+.plan .price{font-size:40px;font-weight:800;margin:10px 0}.plan .price small{font-size:14px;color:var(--mut);font-weight:500}
+.plan ul{padding:0;list-style:none;margin:16px 0 22px;color:var(--mut);font-size:14px;line-height:2}
+.plan li:before{content:"✓ ";color:var(--ok);font-weight:800}
+.tag{position:absolute;top:16px;right:16px;background:var(--pri);font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px}
+.toggle{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:4px;margin-bottom:20px}
+.toggle button{all:unset;cursor:pointer;padding:8px 16px;border-radius:99px;font-weight:700;font-size:13px;color:var(--mut)}
+.toggle button.on{background:var(--pri);color:#fff}
+.modal{position:fixed;inset:0;background:rgba(5,6,12,.7);backdrop-filter:blur(4px);display:none;place-items:center;z-index:50;padding:16px}
+.modal.on{display:grid}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;width:min(440px,100%)}
+.box h3{margin:0 0 16px}.box label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}.box input,.box select{width:100%}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.feed{display:flex;flex-direction:column;gap:12px}
+.feed div{display:flex;gap:10px;font-size:13px;color:var(--mut)}.feed b{color:var(--tx)}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none}
+.toast{position:fixed;bottom:60px;left:50%;transform:translateX(-50%) translateY(20px);background:#fff;color:#111;padding:10px 18px;border-radius:10px;font-weight:700;opacity:0;transition:.3s;z-index:60}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.set{display:grid;gap:14px;max-width:520px}
+.sw{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.sw input{width:44px;height:24px;appearance:none;background:var(--line);border-radius:99px;position:relative;cursor:pointer;padding:0;border:0}
+.sw input:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.sw input:checked{background:var(--pri)}.sw input:checked:after{left:23px}
+footer.credit{text-align:center;color:var(--mut);font-size:12px;padding:30px 0 0}
+footer.credit a{color:var(--pri2);text-decoration:none;font-weight:700}
+.mob{display:none}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.plans{grid-template-columns:1fr}}
+@media(max-width:760px){.app{grid-template-columns:1fr}aside{position:fixed;bottom:0;top:auto;height:auto;width:100%;flex-direction:row;padding:8px;z-index:40;border-right:0;border-top:1px solid var(--line)}
+.brand,.side-foot{display:none}.nav{display:flex;width:100%}.nav button{flex-direction:column;gap:2px;font-size:11px;justify-content:center;padding:8px 4px}
+main{padding:18px 14px 110px}.hide-m{display:none}.kpi .v{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="logo">◆</div>Nubra</div>
+  <div class="nav" id="nav">
+    <button class="on" data-v="dash">📊 <span>Dashboard</span></button>
+    <button data-v="clientes">👥 <span>Clientes</span></button>
+    <button data-v="planes">💎 <span>Planes</span></button>
+    <button data-v="ajustes">⚙️ <span>Ajustes</span></button>
+  </div>
+  <div class="side-foot"><b>Workspace Demo</b>Plan Pro · 5 usuarios</div>
+</aside>
+<main>
+  <section class="view on" id="v-dash">
+    <div class="top"><div><h1>Hola, equipo 👋</h1><p>Resumen de ingresos recurrentes y crecimiento</p></div>
+      <div style="display:flex;gap:10px"><select id="range"><option value="6">Últimos 6 meses</option><option value="12" selected>Últimos 12 meses</option></select><button class="btn" onclick="openModal()">+ Nuevo cliente</button></div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="l">MRR</div><div class="v" id="kMrr">-</div><span class="delta" id="dMrr"></span></div>
+      <div class="kpi" style="--c:rgba(34,211,238,.35)"><div class="l">Clientes activos</div><div class="v" id="kAct">-</div><span class="delta" id="dAct"></span></div>
+      <div class="kpi" style="--c:rgba(251,191,36,.3)"><div class="l">ARPU</div><div class="v" id="kArpu">-</div><span class="delta">por cliente</span></div>
+      <div class="kpi" style="--c:rgba(248,113,113,.3)"><div class="l">Churn</div><div class="v" id="kChurn">-</div><span class="delta dn" id="dChurn"></span></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Ingresos recurrentes (MRR)</h3><div class="sub">Evolución mensual en USD</div><div class="ch"><canvas id="cMrr"></canvas></div></div>
+      <div class="card"><h3>Mix de planes</h3><div class="sub">Clientes activos por plan</div><div class="ch"><canvas id="cPlan"></canvas></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Nuevos vs. cancelados</h3><div class="sub">Altas y bajas por mes</div><div class="ch" style="height:240px"><canvas id="cFlow"></canvas></div></div>
+      <div class="card"><h3>Actividad reciente</h3><div class="sub">Últimos movimientos</div><div class="feed" id="feed"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-clientes">
+    <div class="top"><div><h1>Clientes</h1><p id="cCount"></p></div><button class="btn" onclick="openModal()">+ Nuevo cliente</button></div>
+    <div class="card">
+      <div class="toolbar"><input id="q" placeholder="🔍 Buscar por empresa o correo"><select id="fPlan"><option value="">Todos los planes</option><option>Starter</option><option>Pro</option><option>Enterprise</option></select><select id="fSt"><option value="">Todos los estados</option><option value="activo">Activo</option><option value="prueba">Prueba</option><option value="cancelado">Cancelado</option></select></div>
+      <div style="overflow:auto"><table><thead><tr><th>Empresa</th><th>Plan</th><th class="hide-m">Alta</th><th>Estado</th><th>MRR</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-planes">
+    <div class="top"><div><h1>Planes y precios</h1><p>Así ven tus clientes la página de precios</p></div></div>
+    <div class="toggle"><button class="on" data-b="m">Mensual</button><button data-b="a">Anual (−20%)</button></div>
+    <div class="plans" id="plans"></div>
+  </section>
+
+  <section class="view" id="v-ajustes">
+    <div class="top"><div><h1>Ajustes</h1><p>Preferencias del workspace</p></div></div>
+    <div class="set">
+      <div class="sw"><div><b>Alertas de churn</b><div class="sub" style="color:var(--mut);font-size:13px">Avisar cuando un cliente cancela</div></div><input type="checkbox" checked></div>
+      <div class="sw"><div><b>Reporte semanal</b><div style="color:var(--mut);font-size:13px">Resumen por correo cada lunes</div></div><input type="checkbox" checked></div>
+      <div class="sw"><div><b>Facturación automática</b><div style="color:var(--mut);font-size:13px">Cobro recurrente a tarjeta</div></div><input type="checkbox"></div>
+      <div class="sw"><div><b>Restablecer datos demo</b><div style="color:var(--mut);font-size:13px">Vuelve a los clientes de ejemplo</div></div><button class="btn ghost sm" onclick="resetDemo()">Restablecer</button></div>
+    </div>
+  </section>
+  <footer class="credit"><a href="../../index.html">← Portafolio</a> · © 2026 · Creado por Ing. Brandon Isaac Cruz Reyes</footer>
+</main>
+</div>
+
+<div class="modal" id="modal"><div class="box">
+  <h3 id="mTitle">Nuevo cliente</h3>
+  <label>Empresa</label><input id="mName" placeholder="Ej. Café Central">
+  <label>Correo</label><input id="mMail" placeholder="admin@empresa.com">
+  <label>Plan</label><select id="mPlan"><option>Starter</option><option selected>Pro</option><option>Enterprise</option></select>
+  <label>Estado</label><select id="mSt"><option value="activo">Activo</option><option value="prueba">Prueba</option><option value="cancelado">Cancelado</option></select>
+  <div class="row"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="saveClient()">Guardar</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PRICE={Starter:29,Pro:79,Enterprise:249};
+const KEY='nubra-saas-v1';
+const COLORS=['#7c5cff','#22d3ee','#fbbf24','#34d399','#f472b6','#60a5fa'];
+const NAMES=['Café Central','Lumen Studio','Ferretería Norte','Clínica Aurora','Agro Pacífico','Nova Logística','Tienda Kiwi','Hotel Brisa','Grupo Vértice','Pixel Lab','Dental Smile','Moto Express','Colegio Horizonte','Panadería Real','Inmobiliaria Sol','FitZone Gym','Óptica Visión','TecnoRed','Viveros Verde','Bufete Lex','Ruta 66 Tours','Mar Azul Foods','Estudio Arq','Café Momotombo'];
+let state;
+function seed(){
+  const now=new Date();const cl=[];
+  NAMES.forEach((n,i)=>{const plan=['Starter','Pro','Pro','Enterprise','Starter','Pro'][i%6];
+    const d=new Date(now.getFullYear(),now.getMonth()-((i*7)%13),1+(i*3)%27);
+    const st=i%9===4?'cancelado':(i%7===3?'prueba':'activo');
+    cl.push({id:i+1,name:n,mail:n.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'')+'@mail.com',plan,since:d.toISOString().slice(0,10),st,cancel:st==='cancelado'?new Date(now.getFullYear(),now.getMonth()-(i%3),10).toISOString().slice(0,10):null});});
+  return {clients:cl,log:[{t:Date.now()-36e5,m:'<b>Café Momotombo</b> subió a plan Pro',c:'#7c5cff'},{t:Date.now()-72e5,m:'<b>Bufete Lex</b> inició prueba',c:'#fbbf24'},{t:Date.now()-2e8,m:'<b>Óptica Visión</b> pagó factura #1042',c:'#34d399'}]};
+}
+function load(){try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!state)state=seed(),save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+const $=s=>document.querySelector(s);const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),2000)}
+function monthKeys(n){const a=[];const d=new Date();for(let i=n-1;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);a.push(x)}return a}
+function activeAt(c,end){const s=new Date(c.since);if(s>end)return false;if(c.st==='prueba')return false;if(c.cancel&&new Date(c.cancel)<=end)return false;return true}
+let charts={};
+function renderDash(){
+  const n=+$('#range').value;const ms=monthKeys(n);
+  const lab=ms.map(m=>m.toLocaleDateString('es',{month:'short'}));
+  const mrr=ms.map(m=>{const end=new Date(m.getFullYear(),m.getMonth()+1,0);return state.clients.filter(c=>activeAt(c,end)).reduce((a,c)=>a+PRICE[c.plan],0)});
+  const act=state.clients.filter(c=>c.st==='activo');
+  const cur=mrr[mrr.length-1],prev=mrr[mrr.length-2]||cur;
+  $('#kMrr').textContent=money(cur);const dm=prev?((cur-prev)/prev*100):0;$('#dMrr').textContent=(dm>=0?'▲ ':'▼ ')+Math.abs(dm).toFixed(1)+'% vs mes ant.';$('#dMrr').className='delta'+(dm<0?' dn':'');
+  $('#kAct').textContent=act.length;$('#dAct').textContent=state.clients.filter(c=>c.st==='prueba').length+' en prueba';
+  $('#kArpu').textContent=money(act.length?cur/act.length:0);
+  const can=state.clients.filter(c=>c.st==='cancelado').length;$('#kChurn').textContent=(can/state.clients.length*100).toFixed(1)+'%';$('#dChurn').textContent=can+' cancelados';
+  const news=ms.map(m=>state.clients.filter(c=>{const s=new Date(c.since);return s.getMonth()===m.getMonth()&&s.getFullYear()===m.getFullYear()}).length);
+  const outs=ms.map(m=>-state.clients.filter(c=>c.cancel&&new Date(c.cancel).getMonth()===m.getMonth()&&new Date(c.cancel).getFullYear()===m.getFullYear()).length);
+  const pc=['Starter','Pro','Enterprise'].map(p=>act.filter(c=>c.plan===p).length);
+  Chart.defaults.color='#8b93b8';Chart.defaults.font.family="'Plus Jakarta Sans'";Chart.defaults.borderColor='#262b45';
+  const ctx=$('#cMrr').getContext('2d');const g=ctx.createLinearGradient(0,0,0,280);g.addColorStop(0,'rgba(124,92,255,.45)');g.addColorStop(1,'rgba(124,92,255,0)');
+  const mk=(id,cfg)=>{charts[id]&&charts[id].destroy();charts[id]=new Chart($(id),cfg)};
+  mk('#cMrr',{type:'line',data:{labels:lab,datasets:[{data:mrr,borderColor:'#7c5cff',backgroundColor:g,fill:true,tension:.4,borderWidth:3,pointRadius:0,pointHoverRadius:6}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>money(c.raw)}}},scales:{x:{grid:{display:false}},y:{ticks:{callback:v=>'$'+v}}}}});
+  mk('#cPlan',{type:'doughnut',data:{labels:['Starter','Pro','Enterprise'],datasets:[{data:pc,backgroundColor:['#22d3ee','#7c5cff','#fbbf24'],borderWidth:0,hoverOffset:8}]},options:{maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'bottom'}}}});
+  mk('#cFlow',{type:'bar',data:{labels:lab,datasets:[{label:'Nuevos',data:news,backgroundColor:'#34d399',borderRadius:6},{label:'Cancelados',data:outs,backgroundColor:'#f87171',borderRadius:6}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{precision:0}}}}});
+  $('#feed').innerHTML=state.log.slice(0,6).map(l=>`<div><span class="dot" style="background:${l.c}"></span><span>${l.m}<br><small>${new Date(l.t).toLocaleString('es')}</small></span></div>`).join('');
+}
+function renderClients(){
+  const q=$('#q').value.toLowerCase(),fp=$('#fPlan').value,fs=$('#fSt').value;
+  const rows=state.clients.filter(c=>(!q||(c.name+c.mail).toLowerCase().includes(q))&&(!fp||c.plan===fp)&&(!fs||c.st===fs)).sort((a,b)=>b.id-a.id);
+  $('#cCount').textContent=rows.length+' de '+state.clients.length+' clientes';
+  $('#tb').innerHTML=rows.map(c=>`<tr><td><span class="av" style="background:${COLORS[c.id%6]}33;color:${COLORS[c.id%6]}">${c.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</span><b>${c.name}</b><div style="color:var(--mut);font-size:12px;margin-left:42px;margin-top:-4px">${c.mail}</div></td><td><span class="pill p-${c.plan}">${c.plan}</span></td><td class="hide-m">${new Date(c.since).toLocaleDateString('es')}</td><td class="st-${c.st}">● ${c.st[0].toUpperCase()+c.st.slice(1)}</td><td><b>${c.st==='activo'?money(PRICE[c.plan]):'—'}</b></td><td style="white-space:nowrap"><button class="btn ghost sm" onclick="openModal(${c.id})">Editar</button> <button class="btn ghost sm" onclick="delClient(${c.id})">✕</button></td></tr>`).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:30px">Sin resultados</td></tr>';
+}
+let editing=null,billing='m';
+function openModal(id){editing=id||null;const c=state.clients.find(x=>x.id===id);$('#mTitle').textContent=c?'Editar cliente':'Nuevo cliente';$('#mName').value=c?c.name:'';$('#mMail').value=c?c.mail:'';$('#mPlan').value=c?c.plan:'Pro';$('#mSt').value=c?c.st:'activo';$('#modal').classList.add('on');setTimeout(()=>$('#mName').focus(),50)}
+function closeModal(){$('#modal').classList.remove('on')}
+function saveClient(){const name=$('#mName').value.trim();if(!name){toast('Escribe el nombre de la empresa');return}
+  const d={name,mail:$('#mMail').value.trim()||'sin-correo',plan:$('#mPlan').value,st:$('#mSt').value};
+  if(editing){const c=state.clients.find(x=>x.id===editing);if(d.st==='cancelado'&&c.st!=='cancelado')d.cancel=new Date().toISOString().slice(0,10);if(d.st!=='cancelado')d.cancel=null;Object.assign(c,d);state.log.unshift({t:Date.now(),m:`<b>${name}</b> actualizado (${d.plan})`,c:'#22d3ee'})}
+  else{const id=Math.max(0,...state.clients.map(c=>c.id))+1;state.clients.push({id,...d,since:new Date().toISOString().slice(0,10),cancel:d.st==='cancelado'?new Date().toISOString().slice(0,10):null});state.log.unshift({t:Date.now(),m:`<b>${name}</b> se registró en ${d.plan}`,c:'#34d399'})}
+  save();closeModal();renderAll();toast('Cliente guardado')}
+function delClient(id){const c=state.clients.find(x=>x.id===id);state.clients=state.clients.filter(x=>x.id!==id);state.log.unshift({t:Date.now(),m:`<b>${c.name}</b> eliminado`,c:'#f87171'});save();renderAll();toast('Cliente eliminado')}
+function renderPlans(){const f=billing==='a'?.8:1;const P=[['Starter','Para negocios que inician',['3 usuarios','1,000 contactos','Reportes básicos','Soporte por correo']],['Pro','Para equipos en crecimiento',['15 usuarios','25,000 contactos','Reportes avanzados','Integraciones API','Soporte prioritario']],['Enterprise','Para operaciones grandes',['Usuarios ilimitados','Contactos ilimitados','SSO y auditoría','Gerente de cuenta','SLA 99.9%']]];
+  $('#plans').innerHTML=P.map(([n,d,fs])=>`<div class="plan ${n==='Pro'?'hot':''}">${n==='Pro'?'<span class="tag">Más popular</span>':''}<h3 style="margin:0">${n}</h3><div style="color:var(--mut);font-size:14px">${d}</div><div class="price">$${Math.round(PRICE[n]*f)}<small>/mes</small></div><div style="color:var(--mut);font-size:13px">${state.clients.filter(c=>c.plan===n&&c.st==='activo').length} clientes activos</div><ul>${fs.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn ${n==='Pro'?'':'ghost'}" style="display:block;text-align:center" onclick="toast('Plan ${n} seleccionado')">Elegir ${n}</button></div>`).join('')}
+function resetDemo(){state=seed();save();renderAll();toast('Datos restablecidos')}
+function renderAll(){renderDash();renderClients();renderPlans()}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));if(b.dataset.v==='dash')renderDash()});
+document.querySelectorAll('.toggle button').forEach(b=>b.onclick=()=>{billing=b.dataset.b;document.querySelectorAll('.toggle button').forEach(x=>x.classList.toggle('on',x===b));renderPlans()});
+['#q','#fPlan','#fSt'].forEach(s=>$(s).addEventListener('input',renderClients));$('#range').onchange=renderDash;
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+load();renderAll();
+</script>
+</body>
+</html>

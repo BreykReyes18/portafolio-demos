@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kora · Tus finanzas en piloto automático</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#05060a;--tx:#f2f4ff;--mut:#9aa0bf;--a:#a3ff47;--b:#5b5bff;--c:#ff5bd6;--glass:rgba(255,255,255,.05);--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Sora,system-ui,sans-serif;background:var(--bg);color:var(--tx);overflow-x:hidden}
+.mesh{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.mesh i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:m 18s ease-in-out infinite alternate}
+.mesh i:nth-child(1){width:520px;height:520px;background:var(--b);left:-120px;top:-100px}
+.mesh i:nth-child(2){width:420px;height:420px;background:var(--c);right:-100px;top:20%;animation-delay:-6s}
+.mesh i:nth-child(3){width:380px;height:380px;background:#16c8b0;left:30%;top:70%;animation-delay:-12s}
+@keyframes m{to{transform:translate(120px,80px) scale(1.2)}}
+.grain{position:fixed;inset:0;z-index:-1;background:linear-gradient(transparent 0 0),repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,transparent 1px 80px),repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 80px)}
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(1100px,calc(100% - 24px));display:flex;align-items:center;gap:20px;padding:10px 12px 10px 22px;border-radius:99px;background:rgba(10,12,22,.6);backdrop-filter:blur(14px);border:1px solid var(--line);z-index:40}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.04em;display:flex;align-items:center;gap:8px}
+.logo b{width:22px;height:22px;border-radius:7px;background:var(--a);display:inline-block;transform:rotate(45deg)}
+nav .links{display:flex;gap:22px;margin-left:auto;font-size:14px}nav .links a{color:var(--mut);text-decoration:none}nav .links a:hover{color:#fff}
+.btn{all:unset;cursor:pointer;background:var(--a);color:#0a0a0a;font-weight:700;padding:12px 20px;border-radius:99px;font-size:14px;transition:.2s;display:inline-block;text-align:center}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(163,255,71,.35)}
+.btn.ghost{background:var(--glass);color:#fff;border:1px solid var(--line)}
+section{max-width:1100px;margin:auto;padding:90px 20px}
+.hero{padding-top:150px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;min-height:100vh}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--glass);font-size:13px;color:var(--mut)}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--a);box-shadow:0 0 12px var(--a);animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.3}}
+h1{font-size:clamp(42px,6.5vw,82px);line-height:.98;letter-spacing:-.05em;margin:20px 0}
+.grad{background:linear-gradient(90deg,var(--a),#3df5d0,var(--b),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200%;animation:g 6s linear infinite}
+@keyframes g{to{background-position:200%}}
+.lead{color:var(--mut);font-size:18px;line-height:1.6;max-width:520px}
+.actions{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.phone{justify-self:center;width:300px;height:600px;border-radius:44px;background:#0d0f1a;border:8px solid #1b1e2e;box-shadow:0 40px 120px rgba(91,91,255,.4),inset 0 0 0 1px var(--line);padding:22px 18px;position:relative;transform:rotate(-4deg);animation:fl 7s ease-in-out infinite}
+@keyframes fl{50%{transform:rotate(-2deg) translateY(-14px)}}
+.phone .bal{font-size:13px;color:var(--mut);margin-top:22px}.phone .num{font-size:36px;font-weight:800;letter-spacing:-.03em}
+.phone .mini{height:120px;margin:14px 0}
+.tx{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.tx span:first-child{display:flex;gap:10px;align-items:center}.tx em{width:32px;height:32px;border-radius:10px;background:var(--glass);display:grid;place-items:center;font-style:normal}
+.floatcard{position:absolute;right:-60px;top:120px;background:rgba(20,22,40,.85);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:12px 16px;font-size:12px;transform:rotate(6deg);box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.floatcard b{color:var(--a);font-size:18px;display:block}
+.logos{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;color:var(--mut);opacity:.6;font-weight:700;letter-spacing:.1em;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat{padding:26px;border-radius:24px;background:var(--glass);border:1px solid var(--line)}.stat b{font-size:42px;font-weight:800;letter-spacing:-.04em;display:block}.stat span{color:var(--mut);font-size:14px}
+h2{font-size:clamp(32px,4.5vw,54px);letter-spacing:-.04em;margin:0 0 14px;line-height:1.05}
+.center{text-align:center}.center .lead{margin:auto}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+.feat{padding:28px;border-radius:24px;background:var(--glass);border:1px solid var(--line);transition:.3s;position:relative;overflow:hidden}
+.feat:hover{transform:translateY(-6px);border-color:rgba(163,255,71,.4)}
+.feat:before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--x,50%) var(--y,0%),rgba(163,255,71,.12),transparent 40%);opacity:0;transition:.3s}.feat:hover:before{opacity:1}
+.feat .ic{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,rgba(91,91,255,.4),rgba(255,91,214,.3));margin-bottom:16px}
+.feat h3{margin:0 0 8px}.feat p{color:var(--mut);line-height:1.6;margin:0;font-size:15px}
+.feat.wide{grid-column:span 2}
+.sim{display:grid;grid-template-columns:1fr 1.2fr;gap:30px;align-items:center;padding:34px;border-radius:30px;background:var(--glass);border:1px solid var(--line);margin-top:30px}
+.sim label{display:block;color:var(--mut);font-size:14px;margin:18px 0 8px}
+.sim input[type=range]{width:100%;accent-color:var(--a)}
+.sim .out{font-size:44px;font-weight:800;color:var(--a);letter-spacing:-.03em}
+.toggle{display:inline-flex;padding:5px;border-radius:99px;background:var(--glass);border:1px solid var(--line);margin:20px 0}
+.toggle button{all:unset;cursor:pointer;padding:9px 18px;border-radius:99px;font-size:14px;font-weight:600;color:var(--mut)}.toggle button.on{background:#fff;color:#000}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:left}
+.price{padding:30px;border-radius:28px;background:var(--glass);border:1px solid var(--line)}
+.price.hot{background:linear-gradient(160deg,rgba(91,91,255,.35),rgba(255,91,214,.15));border-color:rgba(255,255,255,.25)}
+.price .amt{font-size:48px;font-weight:800;margin:14px 0}.price .amt small{font-size:15px;color:var(--mut);font-weight:400}
+.price ul{list-style:none;padding:0;color:var(--mut);line-height:2.1;font-size:14px;margin:18px 0 24px}.price li:before{content:"✦ ";color:var(--a)}
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+.q{padding:26px;border-radius:24px;background:var(--glass);border:1px solid var(--line);font-size:15px;line-height:1.7;color:#d5d8ee}
+.q .who{display:flex;gap:10px;align-items:center;margin-top:16px;color:var(--mut);font-size:13px}.q .av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--b),var(--c));display:grid;place-items:center;font-weight:700;color:#fff}
+.faq{max-width:760px;margin:30px auto 0}
+details{border-bottom:1px solid var(--line);padding:20px 0}summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between}summary:after{content:"+";font-size:24px;color:var(--a);transition:.3s}details[open] summary:after{transform:rotate(45deg)}details p{color:var(--mut);line-height:1.7}
+.signup{padding:50px;border-radius:36px;background:linear-gradient(135deg,#1a1d4a,#3a1442);border:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+.signup form{display:flex;flex-direction:column;gap:10px}
+.signup input,.signup select{padding:15px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:#fff;font:inherit;outline:none}
+.signup input:focus{border-color:var(--a)}
+.admin{margin-top:16px;padding:26px;border-radius:24px;background:var(--glass);border:1px solid var(--line);display:none}.admin.on{display:block}
+.admin table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}.admin td,.admin th{padding:10px;border-bottom:1px solid var(--line);text-align:left}.admin th{color:var(--mut);font-weight:400}
+.reveal{opacity:0;transform:translateY(30px);transition:1s cubic-bezier(.2,.8,.2,1)}.reveal.in{opacity:1;transform:none}
+footer{text-align:center;padding:40px 20px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}footer a{color:var(--a);text-decoration:none;font-weight:700}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--a);color:#000;padding:12px 20px;border-radius:99px;font-weight:700;opacity:0;transition:.3s;z-index:90}.toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:860px){.hero,.sim,.signup{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.feats,.prices,.quotes{grid-template-columns:1fr}.feat.wide{grid-column:auto}nav .links{display:none}nav .btn{margin-left:auto}.floatcard{right:-10px}.signup{padding:28px}.phone{width:270px;height:540px}}
+</style>
+</head>
+<body>
+<div class="mesh"><i></i><i></i><i></i></div><div class="grain"></div>
+<nav><div class="logo"><b></b>kora</div><div class="links"><a href="#features">Funciones</a><a href="#sim">Simulador</a><a href="#pricing">Precios</a><a href="#faq">FAQ</a></div><a class="btn" href="#signup">Crear cuenta</a></nav>
+
+<section class="hero">
+  <div>
+    <span class="eyebrow"><i></i> Nuevo: metas de ahorro con IA</span>
+    <h1>Tu dinero,<br><span class="grad">en piloto automático.</span></h1>
+    <p class="lead">Kora organiza tus gastos, ahorra por ti y te avisa antes de que te pases del presupuesto. Todo desde una sola app.</p>
+    <div class="actions"><a class="btn" href="#signup">Empieza gratis →</a><a class="btn ghost" href="#sim">Calcula tu ahorro</a></div>
+  </div>
+  <div class="phone">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut)"><span>9:41</span><span>●●● 5G</span></div>
+    <div class="bal">Saldo disponible</div><div class="num" id="pnum">C$ 0</div>
+    <div class="mini"><canvas id="pChart"></canvas></div>
+    <div class="tx"><span><em>☕</em>Café</span><span>-C$ 85</span></div>
+    <div class="tx"><span><em>🛒</em>Supermercado</span><span>-C$ 1,240</span></div>
+    <div class="tx"><span><em>💼</em>Salario</span><span style="color:var(--a)">+C$ 24,000</span></div>
+    <div class="tx"><span><em>🎯</em>Meta: Viaje</span><span>68%</span></div>
+    <div class="floatcard">Ahorro automático<b>+C$ 3,200</b>este mes</div>
+  </div>
+</section>
+
+<div class="logos"><span>BANCOS</span><span>TARJETAS</span><span>BILLETERAS</span><span>REMESAS</span><span>CRIPTO</span></div>
+
+<section><div class="stats reveal">
+  <div class="stat"><b data-c="120000" data-s="+">0</b><span>usuarios activos</span></div>
+  <div class="stat"><b data-c="38" data-s="%">0</b><span>más ahorro promedio</span></div>
+  <div class="stat"><b data-c="4.9" data-s="★" data-d="1">0</b><span>calificación en tiendas</span></div>
+  <div class="stat"><b data-c="24" data-s="/7">0</b><span>monitoreo de gastos</span></div>
+</div></section>
+
+<section id="features" class="center">
+  <h2 class="reveal">Todo lo que necesitas,<br>nada que no.</h2><p class="lead reveal">Herramientas pensadas para que ahorrar sea lo más fácil del día.</p>
+  <div class="feats" style="text-align:left">
+    <div class="feat wide reveal"><div class="ic">🤖</div><h3>Categorización inteligente</h3><p>Cada gasto se clasifica solo: comida, transporte, servicios. Ves en segundos a dónde se va tu dinero.</p></div>
+    <div class="feat reveal"><div class="ic">🎯</div><h3>Metas visuales</h3><p>Crea metas y Kora aparta dinero automáticamente.</p></div>
+    <div class="feat reveal"><div class="ic">🔔</div><h3>Alertas a tiempo</h3><p>Te avisamos antes de que te pases del límite.</p></div>
+    <div class="feat reveal"><div class="ic">🔒</div><h3>Seguridad bancaria</h3><p>Cifrado de extremo a extremo y biometría.</p></div>
+    <div class="feat reveal"><div class="ic">📊</div><h3>Reportes mensuales</h3><p>Gráficos claros de ingresos, gastos y ahorro.</p></div>
+  </div>
+</section>
+
+<section id="sim">
+  <h2 class="reveal">¿Cuánto podrías ahorrar?</h2><p class="lead reveal">Mueve los controles y mira cómo crece tu dinero con ahorro automático.</p>
+  <div class="sim reveal">
+    <div>
+      <label>Ingreso mensual: <b id="vIn">C$ 20,000</b></label><input type="range" id="rIn" min="5000" max="100000" step="1000" value="20000">
+      <label>Porcentaje a ahorrar: <b id="vPct">10%</b></label><input type="range" id="rPct" min="1" max="40" value="10">
+      <label>Plazo: <b id="vM">12 meses</b></label><input type="range" id="rM" min="3" max="60" value="12">
+      <label style="margin-top:26px">Ahorro estimado al final</label><div class="out" id="out">C$ 0</div>
+    </div>
+    <div style="height:300px"><canvas id="simChart"></canvas></div>
+  </div>
+</section>
+
+<section id="pricing" class="center">
+  <h2 class="reveal">Precios simples</h2><p class="lead reveal">Empieza gratis. Mejora cuando quieras.</p>
+  <div class="toggle"><button class="on" data-b="m">Mensual</button><button data-b="y">Anual · 2 meses gratis</button></div>
+  <div class="prices" id="prices"></div>
+</section>
+
+<section class="center">
+  <h2 class="reveal">Lo que dicen en la demo</h2>
+  <div class="quotes" style="text-align:left">
+    <div class="q reveal">“En tres meses junté para el enganche de mi moto sin darme cuenta. Las alertas me salvaron varias veces.”<div class="who"><span class="av">AM</span>Andrea M. · Diseñadora</div></div>
+    <div class="q reveal">“Por fin entiendo en qué gasto. El reporte mensual es lo primero que reviso.”<div class="who"><span class="av">LR</span>Luis R. · Ingeniero</div></div>
+    <div class="q reveal">“La uso para mi negocio y mi casa por separado. Simple y bonita.”<div class="who"><span class="av">KS</span>Karla S. · Emprendedora</div></div>
+  </div>
+</section>
+
+<section id="faq" class="center">
+  <h2 class="reveal">Preguntas frecuentes</h2>
+  <div class="faq" style="text-align:left">
+    <details><summary>¿Kora es gratis?</summary><p>Sí, el plan Básico es gratis para siempre. Los planes Plus y Familia agregan metas ilimitadas y reportes avanzados.</p></details>
+    <details><summary>¿Puedo conectar varias cuentas?</summary><p>Puedes agregar cuentas bancarias, tarjetas y efectivo para verlo todo en un solo lugar.</p></details>
+    <details><summary>¿Mis datos están seguros?</summary><p>Usamos cifrado AES-256, autenticación biométrica y nunca vendemos tu información.</p></details>
+    <details><summary>¿Puedo cancelar cuando quiera?</summary><p>Sí, sin penalidades. Tu plan sigue activo hasta el final del periodo pagado.</p></details>
+  </div>
+</section>
+
+<section id="signup">
+  <div class="signup reveal">
+    <div><h2>Únete a la lista de acceso anticipado</h2><p class="lead">Los primeros 1,000 registros obtienen 3 meses de Plus gratis.</p><div style="font-size:14px;color:var(--mut)"><b id="leadCount" style="color:var(--a);font-size:22px">0</b> personas ya se registraron</div></div>
+    <form id="form" novalidate>
+      <input id="fName" placeholder="Tu nombre" required>
+      <input id="fMail" type="email" placeholder="tu@correo.com" required>
+      <select id="fPlan"><option>Básico</option><option selected>Plus</option><option>Familia</option></select>
+      <button class="btn" type="submit">Quiero acceso →</button>
+      <a href="#" id="admLink" style="color:var(--mut);font-size:13px;text-align:center">Ver panel de registros (admin demo)</a>
+    </form>
+  </div>
+  <div class="admin" id="admin"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h3 style="margin:0">Registros por día y plan</h3><button class="btn ghost" id="clearLeads" style="padding:8px 14px">Restablecer</button></div>
+    <div style="height:240px;margin-top:14px"><canvas id="leadChart"></canvas></div>
+    <div style="overflow:auto"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Plan</th><th>Fecha</th></tr></thead><tbody id="leadTb"></tbody></table></div></div>
+</section>
+
+<footer><a href="../../index.html">← Portafolio</a> · © 2026 · Creado por Ing. Brandon Isaac Cruz Reyes</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);const money=n=>'C$ '+Math.round(n).toLocaleString('es-NI');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),2200)}
+Chart.defaults.color='#9aa0bf';Chart.defaults.font.family='Sora';Chart.defaults.borderColor='rgba(255,255,255,.06)';
+/* phone */
+(function(){let v=0;const t=48650;const iv=setInterval(()=>{v+=t/40;if(v>=t){v=t;clearInterval(iv)}$('#pnum').textContent=money(v)},30);
+ const c=$('#pChart').getContext('2d');const g=c.createLinearGradient(0,0,0,120);g.addColorStop(0,'rgba(163,255,71,.5)');g.addColorStop(1,'rgba(163,255,71,0)');
+ new Chart(c,{type:'line',data:{labels:[...Array(12).keys()],datasets:[{data:[30,34,31,38,36,42,40,45,43,47,46,49],borderColor:'#a3ff47',backgroundColor:g,fill:true,tension:.45,pointRadius:0,borderWidth:2.5}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false}}}})})();
+/* reveal + counters */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-c]').forEach(count);io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+function count(el){const t=+el.dataset.c,d=+(el.dataset.d||0),s=el.dataset.s||'';let i=0;const st=setInterval(()=>{i++;const v=t*Math.min(1,i/50);el.textContent=(d?v.toFixed(d):Math.round(v).toLocaleString('es'))+s;if(i>=50)clearInterval(st)},25)}
+document.querySelectorAll('.feat').forEach(f=>f.onmousemove=e=>{const r=f.getBoundingClientRect();f.style.setProperty('--x',e.clientX-r.left+'px');f.style.setProperty('--y',e.clientY-r.top+'px')});
+/* simulator */
+let simC;function sim(){const inc=+$('#rIn').value,p=+$('#rPct').value,m=+$('#rM').value;$('#vIn').textContent=money(inc);$('#vPct').textContent=p+'%';$('#vM').textContent=m+' meses';
+ const r=0.06/12;let tot=0,base=0;const a=[],b=[],l=[];for(let i=1;i<=m;i++){tot=tot*(1+r)+inc*p/100;base+=inc*p/100;a.push(Math.round(tot));b.push(Math.round(base));l.push('M'+i)}$('#out').textContent=money(tot);
+ if(simC){simC.data.labels=l;simC.data.datasets[0].data=a;simC.data.datasets[1].data=b;simC.update();return}
+ simC=new Chart($('#simChart'),{type:'line',data:{labels:l,datasets:[{label:'Con Kora (6% anual)',data:a,borderColor:'#a3ff47',backgroundColor:'rgba(163,255,71,.15)',fill:true,tension:.35,pointRadius:0,borderWidth:3},{label:'Solo guardando',data:b,borderColor:'#5b5bff',borderDash:[6,6],pointRadius:0,borderWidth:2}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+money(c.raw)}}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:8}},y:{ticks:{callback:v=>'C$'+(v/1000).toFixed(0)+'k'}}}}})}
+['#rIn','#rPct','#rM'].forEach(s=>$(s).oninput=sim);sim();
+/* pricing */
+let bill='m';function prices(){const P=[['Básico',0,['1 cuenta','Gastos ilimitados','Reporte mensual']],['Plus',149,['Cuentas ilimitadas','Metas con ahorro automático','Alertas inteligentes','Reportes avanzados'],1],['Familia',299,['Hasta 5 miembros','Presupuesto compartido','Todo lo de Plus','Soporte prioritario']]];
+ $('#prices').innerHTML=P.map(([n,p,f,h])=>`<div class="price ${h?'hot':''}"><div style="display:flex;justify-content:space-between"><b style="font-size:20px">${n}</b>${h?'<span style="font-size:12px;background:#fff;color:#000;padding:4px 10px;border-radius:99px;font-weight:700">Popular</span>':''}</div><div class="amt">${p?money(bill==='y'?p*10/12:p):'Gratis'}${p?'<small> /mes</small>':''}</div>${p&&bill==='y'?`<div style="color:var(--a);font-size:13px">Facturado ${money(p*10)} al año</div>`:'<div style="font-size:13px;color:var(--mut)">&nbsp;</div>'}<ul>${f.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn ${h?'':'ghost'}" style="display:block" href="#signup" onclick="$('#fPlan').value='${n}'">Elegir ${n}</a></div>`).join('')}
+document.querySelectorAll('.toggle button').forEach(b=>b.onclick=()=>{bill=b.dataset.b;document.querySelectorAll('.toggle button').forEach(x=>x.classList.toggle('on',x===b));prices()});prices();
+/* leads */
+const KEY='kora-leads-v1';let leads;
+function seed(){const n=['Ana','Luis','María','Pedro','Karla','José','Sofía','Diego','Elena','Raúl','Paola','Marco'];const r=[];for(let i=0;i<34;i++){const d=new Date();d.setDate(d.getDate()-Math.floor(Math.random()*7));r.push({n:n[i%12]+' '+String.fromCharCode(65+i%20)+'.',m:n[i%12].toLowerCase()+i+'@mail.com',p:['Básico','Plus','Plus','Familia'][i%4],d:d.toISOString()})}return r}
+try{leads=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!leads){leads=seed();saveL()}
+function saveL(){try{localStorage.setItem(KEY,JSON.stringify(leads))}catch(e){}}
+let lc;function renderLeads(){$('#leadCount').textContent=leads.length.toLocaleString('es');
+ $('#leadTb').innerHTML=leads.slice().reverse().slice(0,10).map(l=>`<tr><td>${l.n}</td><td>${l.m}</td><td>${l.p}</td><td>${new Date(l.d).toLocaleString('es')}</td></tr>`).join('');
+ const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});
+ const ds=['Básico','Plus','Familia'].map((p,k)=>({label:p,data:days.map(d=>leads.filter(l=>l.p===p&&new Date(l.d).toDateString()===d.toDateString()).length),backgroundColor:['#5b5bff','#a3ff47','#ff5bd6'][k],borderRadius:6}));
+ lc&&lc.destroy();lc=new Chart($('#leadChart'),{type:'bar',data:{labels:days.map(d=>d.toLocaleDateString('es',{weekday:'short',day:'numeric'})),datasets:ds},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{precision:0}}}}})}
+$('#form').onsubmit=e=>{e.preventDefault();const n=$('#fName').value.trim(),m=$('#fMail').value.trim();if(!n||!/^\S+@\S+\.\S+$/.test(m)){toast('Escribe tu nombre y un correo válido');return}
+ leads.push({n,m,p:$('#fPlan').value,d:new Date().toISOString()});saveL();renderLeads();e.target.reset();$('#fPlan').value='Plus';toast('¡Listo '+n+'! Estás en la lista 🎉')};
+$('#admLink').onclick=e=>{e.preventDefault();$('#admin').classList.toggle('on');renderLeads()};
+$('#clearLeads').onclick=()=>{{leads=seed();saveL();renderLeads()}};
+renderLeads();
+</script>
+</body>
+</html>
