@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Portafolio · Ing. Brandon Isaac Cruz Reyes</title>
-<meta name="claude:search" content="Portafolio interactivo de demos web con proyectos representados como átomos animados sobre un fondo espacial. Al tocar un átomo se abre y muestra el ícono, el nombre y un botón para ver la demo. Incluye SaaS, tienda en línea, landing page, cafetería, lista de tareas, catálogo y proyectos propios.">
-<meta name="description" content="Portafolio de demos web de Ing. Brandon Isaac Cruz Reyes: SaaS, e-commerce, landing, cafetería, tareas, catálogo y proyectos propios.">
+<meta name="claude:search" content="Portafolio interactivo de demos web con proyectos representados como átomos animados sobre un fondo espacial. Al tocar un átomo se abre y muestra el ícono, el nombre y un botón para ver la demo. Incluye SaaS, tienda en línea, landing page, cafetería, lista de tareas, catálogo, biblioteca universitaria y proyectos propios.">
+<meta name="description" content="Portafolio de demos web de Ing. Brandon Isaac Cruz Reyes: SaaS, e-commerce, landing, cafetería, tareas, catálogo, biblioteca y proyectos propios.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -96,9 +96,10 @@ const PROJECTS=[
  {id:'landing',name:'Kora · Landing Page',icon:'🚀',own:0,c:'#a3ff47',c2:'#ecfccb',kind:'Demo nueva · Landing',desc:'Landing animada para app fintech: simulador de ahorro con gráfico, precios mensual/anual, FAQ, registro y panel de leads.',tags:['Animaciones','Simulador','Leads','Precios']},
  {id:'cafeteria',name:'Café Momotombo',icon:'☕',own:0,c:'#e0913f',c2:'#fde2c0',kind:'Demo nueva · Cafetería',desc:'Punto de venta para cafetería: menú por categorías, orden para mesa/llevar/delivery, tablero de barra y cierre de caja con gráficos.',tags:['POS','Barra','Caja','Reportes']},
  {id:'todo',name:'Flujo · Tareas',icon:'✅',own:0,c:'#22d3ee',c2:'#cffafe',kind:'Demo nueva · Productividad',desc:'Gestor de tareas con proyectos, prioridades, subtareas, vista lista y tablero kanban con arrastrar, estadísticas y modo oscuro.',tags:['Kanban','Drag & drop','Estadísticas','Tema']},
- {id:'catalogo',name:'Moblia · Catálogo',icon:'🛋️',own:0,c:'#d7a86e',c2:'#f5e6cf',kind:'Demo nueva · Catálogo',desc:'Catálogo de muebles con filtros por categoría, material, color y precio; comparador, favoritos, cotización imprimible y reporte.',tags:['Filtros','Comparar','Cotización','Reporte']}
+ {id:'catalogo',name:'Moblia · Catálogo',icon:'🛋️',own:0,c:'#d7a86e',c2:'#f5e6cf',kind:'Demo nueva · Catálogo',desc:'Catálogo de muebles con filtros por categoría, material, color y precio; comparador, favoritos, cotización imprimible y reporte.',tags:['Filtros','Comparar','Cotización','Reporte']},
+ {id:'biblioteca',name:'Biblioteca Universitaria',icon:'📚',own:0,c:'#fbbf24',c2:'#fef3c7',kind:'Demo nueva · Biblioteca',desc:'Gestión de biblioteca universitaria: catálogo por asignatura y categoría, inventario, registro de estudiantes y docentes, y préstamos con número de orden y días.',tags:['Préstamos','Inventario','Lectores','Catálogo'],url:'https://biblioteca-universitaria-pi.vercel.app/'}
 ];
-const url=p=>'demos/'+p.id+'/index.html';
+const url=p=>p.url||'demos/'+p.id+'/index.html';
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');let W,H,DPR,S;
 const atoms=PROJECTS.map((p,i)=>({p,i,x:0,y:0,vx:0,vy:0,hover:0,alpha:1,targetA:1,orb:[0,1,2].map(k=>({tilt:(k*Math.PI/3)+Math.random()*.3,sp:(.8+Math.random()*.7)*(k%2?-1:1),ph:Math.random()*6.28,e:k===0?2:1}))}));
 const dust=[...Array(140)].map(()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.2,s:Math.random()*.0004+.0001,tw:Math.random()*6}));
